@@ -24,8 +24,9 @@ public class NotificacaoScheduler {
      * Roda todo dia às 9h da manhã (horário de Brasília).
      * Cron: segundo minuto hora dia-do-mês mês dia-da-semana
      */
-   @Scheduled(cron = "0 0 9 * * *", zone = "America/Sao_Paulo")
-  // @Scheduled(cron = "0 * * * * *", zone = "America/Sao_Paulo")
+    
+  // @Scheduled(cron = "0 0 9 * * *", zone = "America/Sao_Paulo")
+   @Scheduled(cron = "0 * * * * *", zone = "America/Sao_Paulo")
     public void verificarNotificacoesDiarias() {
         System.out.println(" Rodando verificação diária de notificações...");
 
