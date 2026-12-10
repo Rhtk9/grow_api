@@ -1,4 +1,3 @@
-// src/main/java/br/cefetmg/grow/service/UsuarioService.java
 
 package br.cefetmg.grow.service;
 
@@ -21,6 +20,7 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final ModelMapper modelMapper;
+    private final EmailService emailService;
 
     @Transactional(readOnly = true)
     public List<UsuarioResponseDTO> listar() {
@@ -32,14 +32,16 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado. Id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado. Id: " + id));
         return new UsuarioResponseDTO(usuario);
     }
 
     @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorEmail(String email) {
         Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado. Email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado. Email: " + email));
         return new UsuarioResponseDTO(usuario);
     }
 
@@ -58,23 +60,36 @@ public class UsuarioService {
         usuario.setDataCadastro(LocalDateTime.now());
 
         Usuario salvo = usuarioRepository.save(usuario);
+
+        System.out.println("Cadastro realizado: " + salvo.getEmail());
+
+        emailService.enviarBoasVindas(
+                salvo.getEmail(),
+                salvo.getNome()
+        );
+
         return new UsuarioResponseDTO(salvo);
     }
 
     @Transactional
     public UsuarioResponseDTO atualizar(Long id, UsuarioRequestDTO dto) {
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado. Id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado. Id: " + id));
 
-        if (!usuario.getEmail().equals(dto.getEmail()) && usuarioRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Email já cadastrado por outro usuário");
+        if (!usuario.getEmail().equals(dto.getEmail())
+                && usuarioRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException(
+                    "Email já cadastrado por outro usuário");
         }
 
         usuario.setNome(dto.getNome());
         usuario.setEmail(dto.getEmail());
+
         if (dto.getSenha() != null && !dto.getSenha().isEmpty()) {
             usuario.setSenha(dto.getSenha());
         }
+
         usuario.setImagem(dto.getImagem());
         usuario.setBio(dto.getBio());
         usuario.setDataNascimento(dto.getDataNascimento());
@@ -90,16 +105,18 @@ public class UsuarioService {
     @Transactional
     public void excluir(Long id) {
         if (!usuarioRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Usuário não encontrado. Id: " + id);
+            throw new ResourceNotFoundException(
+                    "Usuário não encontrado. Id: " + id);
         }
+
         usuarioRepository.deleteById(id);
     }
 
-    // 👇 NOVO MÉTODO — atualiza o token FCM do usuário
     @Transactional
     public void atualizarFcmToken(Long id, String token) {
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado. Id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado. Id: " + id));
 
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("Token FCM inválido");
