@@ -34,16 +34,26 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // Libera requisições OPTIONS (CORS preflight)
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                
+                // Rotas públicas
                 .requestMatchers("/api/auth/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
-                // Operações de atividades e disciplinas continuam restritas ao perfil PROFESSOR.
+                
+                // Operações restritas ao PROFESSOR
                 .requestMatchers(HttpMethod.POST, "/api/atividades/**", "/api/disciplinas/**").hasRole("PROFESSOR")
                 .requestMatchers(HttpMethod.PUT, "/api/atividades/**", "/api/disciplinas/**").hasRole("PROFESSOR")
                 .requestMatchers(HttpMethod.PATCH, "/api/atividades/**", "/api/disciplinas/**").hasRole("PROFESSOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/atividades/**", "/api/disciplinas/**").hasRole("PROFESSOR")
-                // Turmas usam permissões por vínculo em TbProfessorTurma, não o perfil global.
+                
+                // Rotas que exigem apenas autenticação (qualquer perfil logado)
+                // ADICIONADO: /api/fases/** e /api/especies/** para liberar o salvamento
                 .requestMatchers("/api/turmas/**").authenticated()
+                .requestMatchers("/api/fases/**").authenticated() 
+                .requestMatchers("/api/especies/**").authenticated()
+                
+                // Qualquer outra rota exige login
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -67,7 +77,8 @@ public class SecurityConfig {
             "https://localhost",
             "capacitor://localhost",
             "http://10.0.2.2",
-            "https://10.0.2.2"
+            "https://10.0.2.2",
+            "https://grow-api-3a4s.onrender.com" // Adicionado seu domínio do Render por precaução
         ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         configuration.setAllowedHeaders(List.of("*"));
