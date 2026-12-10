@@ -47,14 +47,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     String email = jwtUtil.extrairEmail(token);
                     Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
                     if (usuario != null) {
+                        // Define o perfil do usuário (se nulo, assume ALUNO)
                         Perfil perfil = usuario.getPerfil() != null ? usuario.getPerfil() : Perfil.ALUNO;
+                        
+                        // Adiciona a ROLE_ para o Spring Security reconhecer (ex: ROLE_PROFESSOR)
                         List<SimpleGrantedAuthority> authorities = List.of(
                             new SimpleGrantedAuthority("ROLE_" + perfil.name())
                         );
+                        
                         UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(usuario, null, authorities);
                         SecurityContextHolder.getContext().setAuthentication(authentication);
-                        System.out.println(">>> [JWT SUCCESS] Usuario autenticado: " + email);
+                        
+                        // LOG PARA DEBUG NO RENDER
+                        System.out.println(">>> [JWT SUCCESS] Usuario autenticado: " + email + " | Perfil: " + perfil.name());
                     } else {
                         System.out.println(">>> [JWT ERROR] Usuario não encontrado para o e-mail: " + email);
                     }
