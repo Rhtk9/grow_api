@@ -4,7 +4,6 @@ package br.cefetmg.grow.controller;
 import br.cefetmg.grow.dto.UsuarioRequestDTO;
 import br.cefetmg.grow.dto.UsuarioResponseDTO;
 import br.cefetmg.grow.service.UsuarioService;
-import br.cefetmg.grow.service.EmailService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +20,6 @@ import java.util.List;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
-    private final EmailService emailService;
 
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listar() {
@@ -71,17 +69,5 @@ public class UsuarioController {
         usuarioService.atualizarFcmToken(id, token);
 
         return ResponseEntity.ok().build();
-    }
-
-    // Endpoint temporário para testar o envio de e-mail
-    @PostMapping("/teste-email")
-    public ResponseEntity<String> testarEmail(
-            @RequestParam String email) {
-
-        emailService.testarEmail(email);
-
-        return ResponseEntity.ok(
-                "Solicitação de teste realizada. Confira os logs do Render."
-        );
     }
 }
