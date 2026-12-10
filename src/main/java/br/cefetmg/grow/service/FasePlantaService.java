@@ -82,7 +82,10 @@ public class FasePlantaService {
         fase.setDiasBase(dto.getDiasBase());
         fase.setXpNecessario(dto.getXpNecessario());
         fase.setXpGanho(dto.getXpGanho());
-        fase.setImagem(dto.getImagem());
+        
+        // CORREÇÃO AQUI: Se a imagem vier nula, salva uma string vazia
+        fase.setImagem(dto.getImagem() != null ? dto.getImagem() : "");
+        
         fase.setEspeciePlanta(especie);
         fase.setEvolucaoFase(evolucao);
         fase.setNecessidadeFase(necessidade);
@@ -109,7 +112,10 @@ public class FasePlantaService {
         fase.setDiasBase(dto.getDiasBase());
         fase.setXpNecessario(dto.getXpNecessario());
         fase.setXpGanho(dto.getXpGanho());
-        fase.setImagem(dto.getImagem());
+        
+        // CORREÇÃO AQUI TAMBÉM
+        fase.setImagem(dto.getImagem() != null ? dto.getImagem() : "");
+        
         fase.setEspeciePlanta(especie);
 
         EvolucaoFase evolucao = fase.getEvolucaoFase();
