@@ -145,4 +145,11 @@ public class EmailService {
                 + "</body>"
                 + "</html>";
     }
+    public void testarEmail(String para) {
+    enviarHtml(
+        para,
+        "Teste de envio - BioGrow",
+        "<h1>Teste de email</h1><p>Se recebeu esta mensagem, o Gmail SMTP está funcionando!</p>"
+    );
+}
 }
